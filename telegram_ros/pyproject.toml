@@ -15,7 +15,6 @@ exclude = [
     "coverage",
     ".tox",
     ".idea",
-    "docs",  # tue_documentation_python submodule
 ]
 
 [tool.ruff.lint]

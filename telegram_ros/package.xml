@@ -29,14 +29,8 @@
   <test_depend>ament_xmllint</test_depend>
   <test_depend>python3-pytest</test_depend>
 
-  <doc_depend>python3-sphinx</doc_depend>
-  <doc_depend>python-sphinx-autoapi-pip</doc_depend>
-  <doc_depend>python-sphinx-rtd-theme-pip</doc_depend>
-  <doc_depend>python3-yaml</doc_depend>
-
   <export>
     <build_type>ament_python</build_type>
-    <rosdoc config="rosdoc.yaml" />
   </export>
 
 </package>
