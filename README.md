@@ -1,18 +1,26 @@
 # telegram_ros
 
-[![CI](https://github.com/tue-robotics/telegram_ros/actions/workflows/main.yml/badge.svg)](https://github.com/tue-robotics/telegram_ros/actions/workflows/main.yml) [![Lint](https://github.com/tue-robotics/telegram_ros/actions/workflows/lint.yml/badge.svg)](https://github.com/tue-robotics/telegram_ros/actions/workflows/lint.yml)
+[![CI](https://github.com/tue-robotics/telegram_ros/actions/workflows/main.yml/badge.svg)](https://github.com/tue-robotics/telegram_ros/actions/workflows/main.yml)
 
-Bridges between a [Telegram](https://telegram.org/) conversation and [ROS](http://ros.org).
+Bridges between a [Telegram](https://telegram.org/) conversation and [ROS 2](https://docs.ros.org).
+
+The ROS 1 version is on the [`ros1`](https://github.com/tue-robotics/telegram_ros/tree/ros1) branch. See
+[MIGRATION.md](MIGRATION.md) for what changed.
+
+The repository holds two packages:
+
+- `telegram_ros_interfaces`: the `Options` message
+- `telegram_ros`: the `telegram_ros_bridge` node
 
 Only a single Telegram user can send and receive text, images and locations to/from the ROS bridge.
 A user must send the `/start` command to start a conversation. A new user can then `/start` as well and take over.
 Once connected, a user can type `/stop` to disconnect
 
-Currently, there is *no* authentication (Issue #6)
+Currently, there is *no* authentication other than the whitelist (Issue #6)
 
 ## Installation (from source)
 
-Go to the `src` directory of your catkin workspace and clone the package from github:
+Go to the `src` directory of your colcon workspace and clone the repository from GitHub:
 
 ```bash
 git clone https://github.com/tue-robotics/telegram_ros.git
@@ -21,13 +29,16 @@ git clone https://github.com/tue-robotics/telegram_ros.git
 Install the required dependencies:
 
 ```bash
-rosdep install --from-path -y -i telegram_ros
+rosdep install --from-paths telegram_ros -y -i
 ```
+
+python-telegram-bot 20 or newer is needed. Ubuntu 24.04 has it as `python3-python-telegram-bot`, otherwise install
+`python-telegram-bot` with pip.
 
 Compile your workspace
 
 ```bash
-catkin build # or catkin_make (make sure to refresh your workspace env afterwards)
+colcon build --packages-up-to telegram_ros  # source install/setup.bash afterwards
 ```
 
 ## Create a bot
@@ -37,10 +48,12 @@ If you don't have a bot yet, chat to [BotFather](https://core.telegram.org/bots#
 ## Run
 
 ```bash
-rosrun telegram_ros telegram_ros_bridge _token:="YourToken:FromBotFather"
+ros2 run telegram_ros telegram_ros_bridge --ros-args -p token:="YourToken:FromBotFather"
 
-rosparam set /telegram_ros_bridge/whitelist '[1, 2]'  # For the chat IDs that should be allowed
+ros2 param set /telegram_ros_bridge whitelist "[1, 2]"  # For the user IDs that should be allowed
 ```
+
+Without a token, or with a token that Telegram rejects, the node logs a fatal error and exits with code 1.
 
 ## ROS API
 
@@ -48,19 +61,20 @@ rosparam set /telegram_ros_bridge/whitelist '[1, 2]'  # For the chat IDs that sh
 
 #### Output
 
-- `message_to_ros` ([std_msgs/String](http://docs.ros.org/api/std_msgs/html/msg/String.html))
-- `image_to_ros` ([sensor_msgs/Image](http://docs.ros.org/api/sensor_msgs/html/msg/Image.html))
-- `location_to_ros` ([sensor_msgs/NavSatFix](http://docs.ros.org/api/sensor_msgs/html/msg/NavSatFix.html))
+- `message_to_ros` (`std_msgs/msg/String`)
+- `image_to_ros` (`sensor_msgs/msg/Image`)
+- `location_to_ros` (`sensor_msgs/msg/NavSatFix`)
 
 #### Input
 
-- `message_from_ros` ([std_msgs/String](http://docs.ros.org/api/std_msgs/html/msg/String.html))
-- `image_from_ros` ([sensor_msgs/Image](http://docs.ros.org/api/sensor_msgs/html/msg/Image.html))
-- `location_from_ros` ([sensor_msgs/NavSatFix](http://docs.ros.org/api/sensor_msgs/html/msg/NavSatFix.html))
+- `message_from_ros` (`std_msgs/msg/String`)
+- `image_from_ros` (`sensor_msgs/msg/Image`)
+- `location_from_ros` (`sensor_msgs/msg/NavSatFix`)
+- `options_from_ros` (`telegram_ros_interfaces/msg/Options`): a question, with the options as a reply keyboard
 
 ### Parameters
 
-- `~token` (string): Telegram BOT API token
-- `~caption_as_frame_id` (bool): Whether to put the caption of the image in the frame_id (default: `False`)
-- `~whitelist` (bool or list): False when everyone can use the bot or
-    a list of telegram user IDs that are allowed to talk with the bot (default: `False`)
+- `token` (string): Telegram Bot API token, required
+- `caption_as_frame_id` (bool): Whether to put the caption of the image in the frame_id (default: `false`)
+- `whitelist` (integer array): Telegram user IDs that are allowed to talk with the bot. Leave it unset to allow
+  everyone. It is read on every `/start`, so it can be changed while the node runs.

@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Run the Telegram ROS bridge node."""
+
+import sys
+
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.logging import get_logger
+from telegram.error import TelegramError
+
+from telegram_ros import TelegramROSBridge
+
+
+def main() -> int:
+    """Run the Telegram ROS bridge until ROS shuts down.
+
+    Returns:
+        Exit code, non-zero when the bridge could not be started
+    """
+    rclpy.init(args=sys.argv)
+    logger = get_logger("telegram_ros_bridge")
+    bridge = None
+    try:
+        bridge = TelegramROSBridge()
+        bridge.spin()
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    except (TelegramError, ValueError, RuntimeError) as e:
+        logger.fatal(f"{type(e).__name__}: {e}")
+        return 1
+    finally:
+        if bridge is not None:
+            bridge.destroy_node()
+        rclpy.try_shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
