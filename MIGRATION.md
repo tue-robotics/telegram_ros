@@ -111,7 +111,8 @@ its `python3-telegram-bot` target.
 
 ## Documentation and CI
 
-- The `docs` submodule (`tue_documentation_python`) and `rosdoc.yaml` are removed. rosdoc2, which tue-env uses on
-  ROS 2, ignores `rosdoc.yaml` and generates the Python API documentation itself.
+- The documentation is built with rosdoc2, which tue-env uses on ROS 2, configured by `telegram_ros/rosdoc2.yaml`.
+  The `docs` submodule (`tue_documentation_python`) and `rosdoc.yaml` are removed: rosdoc2 ignores `rosdoc.yaml` and
+  generates the Python API documentation itself.
 - CI builds every modified package on Jazzy and Rolling. ruff, mypy and xmllint run as tests, which replaces the black
   workflow.
